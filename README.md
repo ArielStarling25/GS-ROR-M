@@ -33,23 +33,45 @@ For more technical details, please refer to our paper on [arXiv](https://arxiv.o
 ## Dependencies and Installation
 1. Clone repo.
 
-   ```bash
-   git clone https://github.com/NK-CS-ZZL/GS-ROR.git
-   cd GSROR
-   ```
+    ```bash
+    git clone https://github.com/NK-CS-ZZL/GS-ROR.git
+    cd GSROR
+    ```
 
 2. Create Conda environment and install dependencies
-   ```bash
-   conda create -n gsror python=3.10
-   conda activate gsror
-   pip install torch==2.2.1 torchvision==0.17.1 --index-url https://download.pytorch.org/whl/cu118
-   pip install -r requirements.txt
-   git clone https://github.com/NVlabs/nvdiffrast
-   pip install ./nvdiffrast
-   pip install ./submodules/fused-ssim
-   pip install ./submodules/r3dg-rasterization
-   pip install ./submodules/simple-knn
-   ```
+    ```bash
+    conda create -n gsror python=3.10 -y
+    conda activate gsror
+
+    conda install -c conda-forge "gcc_linux-64=11" "gxx_linux-64=11" ninja cmake -y
+    conda install -c "nvidia/label/cuda-11.8.0" cuda-toolkit -y
+
+    # strict paths for WSL2 and compiler routing
+    export CC=x86_64-conda-linux-gnu-gcc
+    export CXX=x86_64-conda-linux-gnu-c++
+    export CUDA_HOME=$CONDA_PREFIX
+    export PATH=$CONDA_PREFIX/bin:$PATH
+    export CUDACXX=$CONDA_PREFIX/bin/nvcc
+    export CPATH=$CONDA_PREFIX/include:$CPATH
+    export LIBRARY_PATH=$CONDA_PREFIX/lib:$CONDA_PREFIX/lib64:$CONDA_PREFIX/lib/stubs:$LIBRARY_PATH
+
+    # Explicitly link the physical Windows GPU driver in WSL2
+    export LD_LIBRARY_PATH=/usr/lib/wsl/lib:$CONDA_PREFIX/lib:$CONDA_PREFIX/lib64:$LD_LIBRARY_PATH
+    export LDFLAGS="-L$CONDA_PREFIX/lib -L$CONDA_PREFIX/lib64 -L$CONDA_PREFIX/lib/stubs -L/usr/lib/wsl/lib"
+
+    pip install torch==2.2.1 torchvision==0.17.1 --index-url https://download.pytorch.org/whl/cu118
+    pip install "numpy<2.0"
+
+    pip install -r requirements.txt
+
+    # --no-build-isolation forces pip to use the PyTorch and NumPy just installed
+    # --no-cache-dir prevents picking up bad binaries from previous failed runs
+    pip install chamferdist==1.0.3 --no-build-isolation --no-cache-dir
+    pip install git+https://github.com/NVlabs/nvdiffrast.git --no-build-isolation --no-cache-dir
+    pip install ./submodules/fused-ssim --no-build-isolation --no-cache-dir
+    pip install ./submodules/r3dg-rasterization --no-build-isolation --no-cache-dir
+    pip install ./submodules/simple-knn --no-build-isolation --no-cache-dir
+    ```
     **Note that** 
     + Our code is verfied under CUDA11.8 runtime, so we recommend to use the same environment to guarantee reproductibility.
     + Please switch to the corresponding runtime if the NVCC version is higher than 11.8. 
